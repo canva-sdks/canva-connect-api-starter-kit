@@ -76,6 +76,9 @@ import type {
   ExchangeAccessTokenData,
   ExchangeAccessTokenErrors,
   ExchangeAccessTokenResponses,
+  GetApiSpecificationData,
+  GetApiSpecificationErrors,
+  GetApiSpecificationResponses,
   GetAppJwksData,
   GetAppJwksErrors,
   GetAppJwksResponses,
@@ -181,6 +184,9 @@ import type {
   ListBrandTemplatesData,
   ListBrandTemplatesErrors,
   ListBrandTemplatesResponses,
+  ListDesignReviewsData,
+  ListDesignReviewsErrors,
+  ListDesignReviewsResponses,
   ListDesignsData,
   ListDesignsErrors,
   ListDesignsResponses,
@@ -202,6 +208,9 @@ import type {
   UpdateAssetData,
   UpdateAssetErrors,
   UpdateAssetResponses,
+  UpdateDesignReviewData,
+  UpdateDesignReviewErrors,
+  UpdateDesignReviewResponses,
   UpdateFolderData,
   UpdateFolderErrors,
   UpdateFolderResponses,
@@ -449,6 +458,25 @@ export class AnalyticsService {
       url: "/v1/designs/{designId}/analytics/links",
       ...options,
     });
+  }
+}
+
+export class ApiSpecificationService {
+  /**
+   * Returns the OpenAPI specification for the requested API version as a YAML document. Use this to download the machine-readable contract for the Canva Connect API.
+   */
+  public static getApiSpecification<ThrowOnError extends boolean = false>(
+    options: Options<GetApiSpecificationData, ThrowOnError>,
+  ): RequestResult<
+    GetApiSpecificationResponses,
+    GetApiSpecificationErrors,
+    ThrowOnError
+  > {
+    return (options.client ?? client).get<
+      GetApiSpecificationResponses,
+      GetApiSpecificationErrors,
+      ThrowOnError
+    >({ url: "/v1/api-specifications/{version}", ...options });
   }
 }
 
@@ -1934,6 +1962,94 @@ export class DesignImportService {
   }
 }
 
+export class DesignReviewService {
+  /**
+   * <Warning>
+   *
+   * This API is currently provided as a preview. Be aware of the following:
+   *
+   * - There might be unannounced breaking changes.
+   * - Any breaking changes to preview APIs won't produce a new [API version](https://www.canva.dev/docs/apps/rest-apis/versions/).
+   * - Public integrations that use preview APIs will not pass the review process, and can't be made available to all Canva users.
+   *
+   * </Warning>
+   *
+   * AVAILABILITY: To use this API, your integration must act on behalf of a user that's on a Canva plan with design approvals (such as Canva Pro, Canva Teams, or Canva Enterprise). This API isn't available to Canva for Education users.
+   *
+   * Lists design reviews where the user is an assigned reviewer.
+   * This doesn't include reviews that the user has requested from others.
+   * Reviews can be sorted and paginated.
+   */
+  public static listDesignReviews<ThrowOnError extends boolean = false>(
+    options: Options<ListDesignReviewsData, ThrowOnError>,
+  ): RequestResult<
+    ListDesignReviewsResponses,
+    ListDesignReviewsErrors,
+    ThrowOnError
+  > {
+    return (options.client ?? client).get<
+      ListDesignReviewsResponses,
+      ListDesignReviewsErrors,
+      ThrowOnError
+    >({
+      security: [
+        {
+          key: "oauthAuthCode",
+          scheme: "bearer",
+          type: "http",
+        },
+      ],
+      url: "/v1/reviews",
+      ...options,
+    });
+  }
+
+  /**
+   * <Warning>
+   *
+   * This API is currently provided as a preview. Be aware of the following:
+   *
+   * - There might be unannounced breaking changes.
+   * - Any breaking changes to preview APIs won't produce a new [API version](https://www.canva.dev/docs/apps/rest-apis/versions/).
+   * - Public integrations that use preview APIs will not pass the review process, and can't be made available to all Canva users.
+   *
+   * </Warning>
+   *
+   * AVAILABILITY: To use this API, your integration must act on behalf of a user that's on a Canva plan with design approvals (such as Canva Pro, Canva Teams, or Canva Enterprise). This API isn't available to Canva for Education users.
+   *
+   * Updates a design review by approving the design or requesting changes. The request can optionally include a feedback message from the reviewer.
+   *
+   * You can get a list of pending reviews for a user with the [List design reviews API](https://www.canva.dev/docs/apps/rest-apis/reference/design-reviews/list-design-reviews/).
+   */
+  public static updateDesignReview<ThrowOnError extends boolean = false>(
+    options: Options<UpdateDesignReviewData, ThrowOnError>,
+  ): RequestResult<
+    UpdateDesignReviewResponses,
+    UpdateDesignReviewErrors,
+    ThrowOnError
+  > {
+    return (options.client ?? client).patch<
+      UpdateDesignReviewResponses,
+      UpdateDesignReviewErrors,
+      ThrowOnError
+    >({
+      security: [
+        {
+          key: "oauthAuthCode",
+          scheme: "bearer",
+          type: "http",
+        },
+      ],
+      url: "/v1/designs/{designId}/review",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    });
+  }
+}
+
 export class ExportService {
   /**
    * Starts a new [asynchronous job](https://www.canva.dev/docs/apps/rest-apis/requests-responses/#asynchronous-job-endpoints) to export a file from Canva. Once the exported file is generated, you can download
@@ -2298,9 +2414,11 @@ export class ImageGenerationService {
    *
    * The request requires a prompt and an idempotency key. Call this API with a user access token that has the `asset:write` scope.
    *
-   * To also save the generated image to the user's Canva account as an image asset, set `asset_upload` to `type: upload`. The job then returns the asset alongside the download URL. Saving the asset requires a user access token.
+   * To also save the generated image to the user's Canva account as an image asset, set `asset_upload` to `type: upload`. The job then returns the asset alongside the download URL.
    *
-   * Starting a job consumes the user's [AI credit allowance](https://www.canva.com/help/ai-access/). If the user has reached their AI allowance limit, the request returns a `402` error with the `credit_quota_exceeded` code.
+   * To edit an image instead of generating one from the prompt alone, provide `images` with the `craft_v1_2k` model. The first image is the one to edit and any further images are references the prompt can refer to.
+   *
+   * Starting a job consumes the user's [AI credit allowance](https://www.canva.com/help/ai-access/). An edit with more than one input image consumes additional credits for each image after the first. If the user has reached their AI allowance limit, the request returns a `402` error with the `credit_quota_exceeded` code.
    *
    * <Note>
    *
@@ -2430,6 +2548,11 @@ export class ImageTransformationService {
     >({
       security: [
         {
+          key: "oauthClientCredentials",
+          scheme: "bearer",
+          type: "http",
+        },
+        {
           key: "oauthAuthCode",
           scheme: "bearer",
           type: "http",
@@ -2474,6 +2597,11 @@ export class ImageTransformationService {
       ThrowOnError
     >({
       security: [
+        {
+          key: "oauthClientCredentials",
+          scheme: "bearer",
+          type: "http",
+        },
         {
           key: "oauthAuthCode",
           scheme: "bearer",

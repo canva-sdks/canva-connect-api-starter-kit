@@ -1081,6 +1081,10 @@ export type BrandTemplate = {
    */
   title: string;
   /**
+   * The brand template description, as shown in the Canva UI.
+   */
+  description?: string;
+  /**
    * A URL Canva users can visit to view the brand template.
    */
   view_url: string;
@@ -1113,6 +1117,10 @@ export type BrandTemplateSummary = {
    * The brand template title, as shown in the Canva UI.
    */
   title: string;
+  /**
+   * The brand template description, as shown in the Canva UI.
+   */
+  description?: string;
   /**
    * A URL Canva users can visit to view the brand template.
    */
@@ -3107,6 +3115,130 @@ export const ImageToDesignImportErrorCode = {
 export type ImageToDesignImportErrorCode =
   (typeof ImageToDesignImportErrorCode)[keyof typeof ImageToDesignImportErrorCode];
 
+export type ListDesignReviewsResponse = {
+  /**
+   * The list of design reviews matching the specified filters.
+   */
+  items: Array<DesignReview>;
+  /**
+   * A continuation token. If present, more reviews are available and can be
+   * retrieved by passing this token in a subsequent request.
+   */
+  continuation?: string;
+};
+
+/**
+ * A review record representing a reviewer's assessment of a single design.
+ */
+export type DesignReview = {
+  design: DesignSummary;
+  status: ReviewStatusType;
+  /**
+   * The ID of the team that owns the design.
+   */
+  team_id: string;
+  /**
+   * When the review was requested, as a Unix timestamp (in seconds since the Unix Epoch).
+   * Absent if the review request date isn't available.
+   */
+  requested_at?: number;
+  /**
+   * A message from the author to the reviewer, provided when the review was requested.
+   * Absent if no message was included.
+   */
+  requested_message?: string;
+  /**
+   * The deadline for completing this review, as a Unix timestamp (in seconds since the Unix Epoch).
+   * Absent if no deadline was set for the review.
+   */
+  due_at?: number;
+  /**
+   * When the review was last updated, as a Unix timestamp (in seconds since the Unix Epoch).
+   * Absent if the review has never been updated.
+   */
+  updated_at?: number;
+};
+
+export const ReviewStatusFilter = {
+  /**
+   * Filter for reviews awaiting a decision from the reviewer.
+   */
+  NEEDS_REVIEW: "needs_review",
+} as const;
+
+export type ReviewStatusFilter =
+  (typeof ReviewStatusFilter)[keyof typeof ReviewStatusFilter];
+
+export const ReviewStatusType = {
+  /**
+   * The review is awaiting a decision from the reviewer.
+   */
+  NEEDS_REVIEW: "needs_review",
+  /**
+   * The reviewer has approved the design.
+   */
+  APPROVED: "approved",
+  /**
+   * The reviewer has requested changes to the design.
+   */
+  REQUESTED_CHANGES: "requested_changes",
+} as const;
+
+export type ReviewStatusType =
+  (typeof ReviewStatusType)[keyof typeof ReviewStatusType];
+
+export const ReviewSortBy = {
+  /**
+   * Sort by review creation time, earliest first.
+   */
+  CREATED_ASCENDING: "created_ascending",
+  /**
+   * Sort by review creation time, latest first.
+   */
+  CREATED_DESCENDING: "created_descending",
+  /**
+   * Sort by due date, earliest deadline first. Reviews with no due date are returned last.
+   */
+  DUE_AT_ASCENDING: "due_at_ascending",
+  /**
+   * Sort by due date, latest deadline first. Reviews with no due date are returned last.
+   */
+  DUE_AT_DESCENDING: "due_at_descending",
+} as const;
+
+export type ReviewSortBy = (typeof ReviewSortBy)[keyof typeof ReviewSortBy];
+
+export type UpdateDesignReviewRequest = {
+  review_decision: ReviewDecision;
+  /**
+   * A feedback message from the reviewer explaining their decision.
+   */
+  review_note?: string;
+};
+
+export type UpdateDesignReviewResponse = {
+  review: DesignReview;
+};
+
+/**
+ * The decision submitted by the reviewer.
+ */
+export const ReviewDecision = {
+  /**
+   * The reviewer approves the design.
+   */
+  APPROVE: "approve" /**
+   * The reviewer requests changes to the design.
+   */,
+  REQUEST_CHANGES: "request_changes",
+} as const;
+
+/**
+ * The decision submitted by the reviewer.
+ */
+export type ReviewDecision =
+  (typeof ReviewDecision)[keyof typeof ReviewDecision];
+
 /**
  * The desired design type.
  */
@@ -4260,6 +4392,20 @@ export type CreateImageGenerationJobRequest = {
    * A plain-text description of the image to generate.
    */
   prompt: string;
+  /**
+   * Input images to edit. When present, the generated image is the first image changed
+   * as described by the prompt. Further images are references that the prompt can refer
+   * to by position, for example "the logo in the second image". The generated image
+   * has the shape `aspect_ratio` names. If you omit `aspect_ratio`, the model chooses
+   * the shape from the prompt and the input images, usually the shape of the first
+   * image. Omit `images` to generate an image from the prompt alone.
+   *
+   * Only the `craft_v1_2k` model accepts input images, so set `model` to `craft_v1_2k`
+   * when you provide `images`. Each image is either an image asset in the user's Canva
+   * account or an image at a publicly accessible HTTPS URL. Asset inputs require a user
+   * access token with the `asset:read` scope.
+   */
+  images?: Array<ImageGenerationImageInput>;
   aspect_ratio?: ImageGenerationAspectRatio;
   model?: ImageGenerationModel;
   /**
@@ -4272,10 +4418,43 @@ export type CreateImageGenerationJobRequest = {
 };
 
 /**
+ * An input image, either an image asset in the user's Canva account or an image at an HTTPS URL.
+ */
+export type ImageGenerationImageInput =
+  | ({
+      type: "asset";
+    } & AssetImageGenerationImageInput)
+  | ({
+      type: "url";
+    } & UrlImageGenerationImageInput);
+
+/**
+ * An image asset in the user's Canva account. The asset must be an image, not a video or a
+ * vector graphic, and must have finished uploading. Requires a user access token that has
+ * the `asset:read` scope.
+ */
+export type AssetImageGenerationImageInput = {
+  type: "asset";
+  /**
+   * The ID of the image asset.
+   */
+  asset_id: string;
+};
+
+/**
+ * An image available at an HTTPS URL. Canva downloads the image before generation.
+ */
+export type UrlImageGenerationImageInput = {
+  type: "url";
+  /**
+   * A publicly accessible HTTPS URL for a JPEG or PNG image of up to 50 MB. The URL must be fetchable without additional request headers.
+   */
+  url: string;
+};
+
+/**
  * Whether to save the generated image as an image asset in the user's Canva account.
  * Omitting `asset_upload` (or using `type: none`) returns only a download URL.
- *
- * Saving the asset (`type: upload`) requires a user access token.
  */
 export type ImageGenerationAssetUpload =
   | ({
@@ -4384,8 +4563,12 @@ export type ImageGenerationJobStatus =
  * The model to use for image generation. We recommend omitting this parameter: Canva
  * then selects the best available model for the request and falls back to another
  * model if one is temporarily unavailable. Set it only if you need a specific model's
- * output. If the requested model can't serve the request, the job fails. Canva never
- * uses a different model to serve the request.
+ * output, or if you provide `images`. If the requested model can't serve the request,
+ * the job fails. Canva never uses a different model to serve the request.
+ *
+ * To edit an image with `images`, you must set this parameter to `craft_v1_2k`, the
+ * only model that accepts input images. A request with `images` and no `model` is
+ * rejected.
  *
  * The model strengths below are based on Canva's evaluations. Results vary by
  * prompt, so test with your own prompts before pinning a model.
@@ -4394,7 +4577,8 @@ export const ImageGenerationModel = {
   /**
    * CRAFT-1 2K, Canva's first-party image generation model. Pick this model for the best
    * image quality for infographics, posters, slides, people and portraits, abstract art,
-   * patterns, landscapes, nature, products, and marketing materials.
+   * patterns, landscapes, nature, products, and marketing materials. This is the only
+   * model that can edit images provided in `images`.
    */
   CRAFT_V1_2K: "craft_v1_2k",
   /**
@@ -4413,8 +4597,12 @@ export const ImageGenerationModel = {
  * The model to use for image generation. We recommend omitting this parameter: Canva
  * then selects the best available model for the request and falls back to another
  * model if one is temporarily unavailable. Set it only if you need a specific model's
- * output. If the requested model can't serve the request, the job fails. Canva never
- * uses a different model to serve the request.
+ * output, or if you provide `images`. If the requested model can't serve the request,
+ * the job fails. Canva never uses a different model to serve the request.
+ *
+ * To edit an image with `images`, you must set this parameter to `craft_v1_2k`, the
+ * only model that accepts input images. A request with `images` and no `model` is
+ * rejected.
  *
  * The model strengths below are based on Canva's evaluations. Results vary by
  * prompt, so test with your own prompts before pinning a model.
@@ -5735,6 +5923,11 @@ export type ApprovalResponseAction = {
 };
 
 /**
+ * The API version to return the specification for, for example `2024-06-18`.
+ */
+export type ApiSpecificationVersionPath = string;
+
+/**
  * The app ID.
  */
 export type AppId = string;
@@ -6106,6 +6299,38 @@ export type GetDesignAnalyticsLinksResponses = {
 
 export type GetDesignAnalyticsLinksResponse2 =
   GetDesignAnalyticsLinksResponses[keyof GetDesignAnalyticsLinksResponses];
+
+export type GetApiSpecificationData = {
+  body?: never;
+  path: {
+    /**
+     * The API version to return the specification for, for example `2024-06-18`.
+     */
+    version: string;
+  };
+  query?: never;
+  url: "/v1/api-specifications/{version}";
+};
+
+export type GetApiSpecificationErrors = {
+  /**
+   * Error Response
+   */
+  default: Error;
+};
+
+export type GetApiSpecificationError =
+  GetApiSpecificationErrors[keyof GetApiSpecificationErrors];
+
+export type GetApiSpecificationResponses = {
+  /**
+   * OK
+   */
+  200: Blob | File;
+};
+
+export type GetApiSpecificationResponse =
+  GetApiSpecificationResponses[keyof GetApiSpecificationResponses];
 
 export type GetAppJwksData = {
   body?: never;
@@ -7695,6 +7920,122 @@ export type GetImageToDesignImportJobResponses = {
 export type GetImageToDesignImportJobResponse2 =
   GetImageToDesignImportJobResponses[keyof GetImageToDesignImportJobResponses];
 
+export type ListDesignReviewsData = {
+  body?: never;
+  path?: never;
+  query: {
+    /**
+     * Filter reviews by their current status. Currently, only `needs_review` is supported, but other values will be added in the future.
+     */
+    status: ReviewStatusFilter;
+    /**
+     * The field and direction used to sort results. Determines both what property
+     * the results are ordered by and whether the order is ascending or descending.
+     * If omitted, results are sorted by `created_ascending`.
+     */
+    sort_by?: ReviewSortBy;
+    /**
+     * If the success response contains a continuation token, the list contains more reviews
+     * you can list. You can use this token as a query parameter and retrieve more reviews
+     * from the list, for example `?continuation={continuation}`.
+     *
+     * To retrieve all reviews, you might need to make multiple requests.
+     */
+    continuation?: string;
+    /**
+     * The maximum number of reviews to return. The presence of a continuation token
+     * in the response indicates that more reviews are available, even if the number
+     * returned is less than this limit.
+     */
+    limit?: number;
+  };
+  url: "/v1/reviews";
+};
+
+export type ListDesignReviewsErrors = {
+  /**
+   * Bad Request
+   */
+  400: Error;
+  /**
+   * Forbidden
+   */
+  403: Error;
+  /**
+   * Too Many Requests
+   */
+  429: Error;
+  /**
+   * Error Response
+   */
+  default: Error;
+};
+
+export type ListDesignReviewsError =
+  ListDesignReviewsErrors[keyof ListDesignReviewsErrors];
+
+export type ListDesignReviewsResponses = {
+  /**
+   * OK
+   */
+  200: ListDesignReviewsResponse;
+};
+
+export type ListDesignReviewsResponse2 =
+  ListDesignReviewsResponses[keyof ListDesignReviewsResponses];
+
+export type UpdateDesignReviewData = {
+  body: UpdateDesignReviewRequest;
+  path: {
+    /**
+     * The design ID.
+     */
+    designId: string;
+  };
+  query?: never;
+  url: "/v1/designs/{designId}/review";
+};
+
+export type UpdateDesignReviewErrors = {
+  /**
+   * Bad Request
+   */
+  400: Error;
+  /**
+   * Forbidden
+   */
+  403: Error;
+  /**
+   * Not Found
+   */
+  404: Error;
+  /**
+   * Conflict
+   */
+  409: Error;
+  /**
+   * Too Many Requests
+   */
+  429: Error;
+  /**
+   * Error Response
+   */
+  default: Error;
+};
+
+export type UpdateDesignReviewError =
+  UpdateDesignReviewErrors[keyof UpdateDesignReviewErrors];
+
+export type UpdateDesignReviewResponses = {
+  /**
+   * OK
+   */
+  200: UpdateDesignReviewResponse;
+};
+
+export type UpdateDesignReviewResponse2 =
+  UpdateDesignReviewResponses[keyof UpdateDesignReviewResponses];
+
 export type CreateDesignExportJobData = {
   body?: CreateDesignExportJobRequest;
   path?: never;
@@ -8125,6 +8466,10 @@ export type CreateImageGenerationJobErrors = {
    * Forbidden
    */
   403: Error;
+  /**
+   * Not Found
+   */
+  404: Error;
   /**
    * Too Many Requests
    */

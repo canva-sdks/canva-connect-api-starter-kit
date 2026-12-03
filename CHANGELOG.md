@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02
+
+### 🔧 Changed
+
+- Updated the OpenAPI spec and generated TypeScript client to match the latest REST API, adding the preview design review APIs, image editing to image generation, and service app support to image transformations.
+
 ## 2026-11-25
 
 ### 🔧 Changed

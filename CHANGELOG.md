@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-09
+
+### 🔧 Changed
+
+- Updated the OpenAPI spec and generated TypeScript client to match the latest REST API - minor updates to generated docblocks.
+- Updated the TypeScript configuration of the demos to ES2021, in line with the browsers Canva supports and Node.js 22 and later.
+
 ## 2026-12-02
 
 ### 🔧 Changed

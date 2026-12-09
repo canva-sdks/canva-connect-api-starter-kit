@@ -4472,9 +4472,8 @@ export type NoneImageGenerationAssetUpload = {
 };
 
 /**
- * Save the generated image as an image asset in the user's Canva account. The asset appears
- * in the user's Uploads, and the generated image in the result includes the `asset`
- * alongside its download `url`.
+ * Save the generated image as an image asset in the user's Canva account. The generated image
+ * in the result includes the `asset` alongside its download `url`.
  */
 export type UploadImageGenerationAssetUpload = {
   type: "upload";
@@ -5552,9 +5551,9 @@ export type DesignResizeError = {
  * WARNING: Trials and trial information are a [preview feature](https://www.canva.dev/docs/apps/rest-apis/#preview-apis).
  * There might be unannounced breaking changes to this feature which won't produce a new API version.
  *
- * Trial information for non-qualifying users. Non-qualifying users have a limited number of
- * resize uses. Once the trial is exhausted, users must upgrade to a Canva plan with premium
- * features (such as Canva Pro) to continue using the Resize API.
+ * The Resize API doesn't currently offer a trial. This object might still be returned for some
+ * resize jobs, with `uses_remaining` set to `0`. To use the Resize API, users must be on a Canva
+ * plan with premium features (such as Canva Pro).
  */
 export type TrialInformation = {
   /**

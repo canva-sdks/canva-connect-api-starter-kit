@@ -2912,13 +2912,7 @@ export class OidcService {
 
 export class ResizeService {
   /**
-   * <Availability>
-   *
-   * To use this API, your app must act on behalf of a user that's on a Canva plan with premium features (such as Canva Pro).
-   *
-   * Users on the Canva Free plan have access to a limited trial. For more information, see [Trial quotas](https://www.canva.dev/docs/apps/rest-apis/requests-responses/#trial-quotas).
-   *
-   * </Availability>
+   * AVAILABILITY: To use this API, your app must act on behalf of a user that's on a Canva plan with premium features (such as Canva Pro).
    *
    * Starts a new [asynchronous job](https://www.canva.dev/docs/apps/rest-apis/requests-responses/#asynchronous-job-endpoints)
    * to create a resized copy of a design. The new resized design is
@@ -2978,13 +2972,7 @@ export class ResizeService {
   }
 
   /**
-   * <Availability>
-   *
-   * To use this API, your app must act on behalf of a user that's on a Canva plan with premium features (such as Canva Pro).
-   *
-   * Users on the Canva Free plan have access to a limited trial. For more information, see [Trial quotas](https://www.canva.dev/docs/apps/rest-apis/requests-responses/#trial-quotas).
-   *
-   * </Availability>
+   * AVAILABILITY: To use this API, your app must act on behalf of a user that's on a Canva plan with premium features (such as Canva Pro).
    *
    * Gets the result of a design resize job that was created using the [Create design resize
    * job API](https://www.canva.dev/docs/apps/rest-apis/reference/resizes/create-design-resize-job/).

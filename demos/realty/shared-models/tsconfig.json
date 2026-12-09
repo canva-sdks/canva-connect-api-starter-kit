@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "ES2019",
+    "target": "ES2021",
     "moduleResolution": "Node",
     "types": [],
     "outDir": "./dist",

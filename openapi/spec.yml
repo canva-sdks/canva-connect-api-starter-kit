@@ -5791,13 +5791,7 @@ paths:
   /v1/resizes:
     post:
       description: |-
-        <Availability>
-
-        To use this API, your app must act on behalf of a user that's on a Canva plan with premium features (such as Canva Pro).
-
-        Users on the Canva Free plan have access to a limited trial. For more information, see [Trial quotas](https://www.canva.dev/docs/apps/rest-apis/requests-responses/#trial-quotas).
-
-        </Availability>
+        AVAILABILITY: To use this API, your app must act on behalf of a user that's on a Canva plan with premium features (such as Canva Pro).
 
         Starts a new [asynchronous job](https://www.canva.dev/docs/apps/rest-apis/requests-responses/#asynchronous-job-endpoints)
         to create a resized copy of a design. The new resized design is
@@ -5938,13 +5932,7 @@ paths:
   /v1/resizes/{jobId}:
     get:
       description: |-
-        <Availability>
-
-        To use this API, your app must act on behalf of a user that's on a Canva plan with premium features (such as Canva Pro).
-
-        Users on the Canva Free plan have access to a limited trial. For more information, see [Trial quotas](https://www.canva.dev/docs/apps/rest-apis/requests-responses/#trial-quotas).
-
-        </Availability>
+        AVAILABILITY: To use this API, your app must act on behalf of a user that's on a Canva plan with premium features (such as Canva Pro).
 
         Gets the result of a design resize job that was created using the [Create design resize
         job API](https://www.canva.dev/docs/apps/rest-apis/reference/resizes/create-design-resize-job/).
@@ -13852,9 +13840,8 @@ components:
       type: object
     UploadImageGenerationAssetUpload:
       description: |-
-        Save the generated image as an image asset in the user's Canva account. The asset appears
-        in the user's Uploads, and the generated image in the result includes the `asset`
-        alongside its download `url`.
+        Save the generated image as an image asset in the user's Canva account. The generated image
+        in the result includes the `asset` alongside its download `url`.
       properties:
         type:
           enum:
@@ -15030,9 +15017,9 @@ components:
         WARNING: Trials and trial information are a [preview feature](https://www.canva.dev/docs/apps/rest-apis/#preview-apis).
         There might be unannounced breaking changes to this feature which won't produce a new API version.
 
-        Trial information for non-qualifying users. Non-qualifying users have a limited number of
-        resize uses. Once the trial is exhausted, users must upgrade to a Canva plan with premium
-        features (such as Canva Pro) to continue using the Resize API.
+        The Resize API doesn't currently offer a trial. This object might still be returned for some
+        resize jobs, with `uses_remaining` set to `0`. To use the Resize API, users must be on a Canva
+        plan with premium features (such as Canva Pro).
       properties:
         uses_remaining:
           description: The number of uses remaining in the free trial.

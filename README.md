@@ -1,5 +1,18 @@
 # Canva Connect API Starter Kit
 
+> [!NOTE]
+> **Upcoming changes to the Canva Developer starter kits**
+>
+> We're working on bringing the Connect API and Apps SDK starter kits
+> together into a single starter kit for the Canva Developers SDK.
+>
+> Once the consolidated starter kit is available, this repository
+> will be archived and remain accessible for reference.
+>
+> You can continue using this starter kit as usual. No action is
+> required at this time. We'll share more details as the consolidation
+> progresses.
+
 Welcome to the **Connect API starter kit** for Canva's developers platform. 🎉
 
 This repo contains our OpenAPI specifications, as well as a demo ecommerce web application built with the Connect API. The complete documentation for the platform is at [canva.dev/docs/connect](https://www.canva.dev/docs/connect/).

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16
+
+### 🔧 Changed
+
+- Updated the README to announce the upcoming consolidation of the Apps SDK and Connect API starter kits.
+
 ## 2026-12-09
 
 ### 🔧 Changed
